@@ -119,19 +119,26 @@ export default function Batch({ prefixes, onRefresh, user }) {
         <div style={s.result}>
           <div style={s.resultHeader}>
             <div>
-              <p style={s.resultTitle}>✓ {result.ids.length} identifiers reserved for {result.by}</p>
-              <p style={s.resultSub}>{result.ids[0]} → {result.ids[result.ids.length - 1]}</p>
+              <div style={s.resultTitleRow}>
+                <span style={s.reservedBadge}>✓ RESERVED</span>
+                <p style={s.resultTitle}>{result.ids.length} identifiers for {result.by}</p>
+              </div>
+              <p style={s.resultSub}>{result.prefix} · {result.ids[0]} through {result.ids[result.ids.length - 1]}</p>
             </div>
             <div style={s.resultBtns}>
-              <button style={s.btn} onClick={copyAll}>
-                {copied ? '✓ Copied' : 'Copy all'}
+              <button style={s.btnCopyPrimary} onClick={copyAll}>
+                {copied ? '✓ Copied' : 'Copy list'}
               </button>
               <button style={s.btn} onClick={downloadCSV}>Download CSV</button>
             </div>
           </div>
-          <div style={s.idList}>
-            {result.ids.map(id => <div key={id} style={s.idRow}>{id}</div>)}
-          </div>
+          <p style={s.listHint}>One identifier per line — select all and paste straight into a spreadsheet column.</p>
+          <textarea
+            readOnly
+            value={result.ids.join('\n')}
+            style={s.idTextarea}
+            onFocus={e => e.target.select()}
+          />
         </div>
       )}
     </div>
@@ -181,15 +188,24 @@ const s = {
     display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
     marginBottom: 12, gap: 12, flexWrap: 'wrap',
   },
-  resultTitle: { fontSize: 14, fontWeight: 600, color: '#27ae60', marginBottom: 4, fontFamily: 'system-ui, sans-serif' },
+  resultTitleRow: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 },
+  reservedBadge: {
+    background: '#27ae60', color: '#fff', fontSize: 11, fontWeight: 700,
+    letterSpacing: '0.04em', borderRadius: 4, padding: '3px 8px',
+    fontFamily: 'system-ui, sans-serif',
+  },
+  resultTitle: { fontSize: 14, fontWeight: 600, color: '#1a1a1a', fontFamily: 'system-ui, sans-serif' },
   resultSub: { fontSize: 13, color: '#888', fontFamily: 'Georgia, serif' },
   resultBtns: { display: 'flex', gap: 8, flexShrink: 0 },
-  idList: {
-    maxHeight: 200, overflowY: 'auto', background: '#f5f4f0',
-    borderRadius: 6, padding: '10px 14px',
+  btnCopyPrimary: {
+    background: '#1a1a1a', color: '#fff', border: 'none', borderRadius: 6,
+    padding: '7px 14px', fontSize: 13, cursor: 'pointer', fontFamily: 'system-ui, sans-serif',
   },
-  idRow: {
-    fontFamily: 'Georgia, serif', fontSize: 13, letterSpacing: 1,
-    padding: '3px 0', color: '#1a1a1a',
+  listHint: { fontSize: 12, color: '#999', margin: '10px 0 6px', fontFamily: 'system-ui, sans-serif' },
+  idTextarea: {
+    width: '100%', minHeight: 180, maxHeight: 320, resize: 'vertical',
+    background: '#f5f4f0', border: '1px solid #e0ddd6', borderRadius: 6,
+    padding: '10px 14px', fontFamily: 'Georgia, serif', fontSize: 13,
+    letterSpacing: 1, color: '#1a1a1a', boxSizing: 'border-box', lineHeight: 1.7,
   },
 }

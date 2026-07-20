@@ -53,7 +53,7 @@ export default function Log() {
         <div style={s.toolbarRight}>
           <select value={filter} onChange={e => setFilter(e.target.value)} style={s.select}>
             <option value="all">All</option>
-            <option value="locked">Locked</option>
+            <option value="locked">Reserved</option>
             <option value="imported">Imported</option>
           </select>
           <button style={s.btn} onClick={exportCSV} disabled={loading || records.length === 0}>
@@ -85,7 +85,7 @@ export default function Log() {
             <span style={s.dim}>{r.prefix}</span>
             <span>
               <span style={{ ...s.badge, ...(r.status === 'locked' ? s.badgeLocked : s.badgeImported) }}>
-                {r.status}
+                {r.status === 'locked' ? '✓ Reserved' : 'Imported'}
               </span>
             </span>
             <span style={s.dim}>{r.reserved_by || '—'}</span>
@@ -148,7 +148,7 @@ const s = {
     display: 'inline-block', fontSize: 11, padding: '2px 8px',
     borderRadius: 4, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.03em',
   },
-  badgeLocked: { background: '#fef3cd', color: '#856404' },
+  badgeLocked: { background: '#d1f0e0', color: '#155724' },
   badgeImported: { background: '#d1f0e0', color: '#155724' },
   empty: {
     padding: '2rem', textAlign: 'center', fontSize: 13,

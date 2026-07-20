@@ -35,6 +35,23 @@ export async function updateCounter(prefixName, newCounter) {
   if (error) throw error
 }
 
+export async function countIdentifiersForPrefix(prefixName) {
+  const { count, error } = await supabase
+    .from('identifiers')
+    .select('identifier', { count: 'exact', head: true })
+    .eq('prefix', prefixName)
+  if (error) throw error
+  return count || 0
+}
+
+export async function deletePrefix(prefixName) {
+  const { error } = await supabase
+    .from('prefixes')
+    .delete()
+    .eq('name', prefixName)
+  if (error) throw error
+}
+
 // ── Identifiers ───────────────────────────────────────────────────────────────
 
 export async function getIdentifiers({ status, limit = 500, offset = 0 }) {
@@ -68,11 +85,11 @@ export async function identifierExists(id) {
   return !!data
 }
 
-export async function bulkImport(identifiers) {
+export async function bulkImport(identifiers, knownPrefixNames = []) {
   // Upsert so re-importing the same CSV is safe
   const rows = identifiers.map(id => ({
     identifier: id,
-    prefix: guessPrefix(id),
+    prefix: guessPrefix(id, knownPrefixNames),
     status: 'imported',
     reserved_by: null,
   }))
@@ -106,9 +123,12 @@ export function onAuthChange(cb) {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function guessPrefix(id) {
-  // longest known prefix wins; fallback to FI
-  const known = ['FIUNH', 'FISMS', 'FISP', 'FI']
+function guessPrefix(id, knownPrefixNames = []) {
+  // longest known prefix wins; falls back to hardcoded defaults if the
+  // live prefix list wasn't passed in, then to stripping trailing digits
+  const known = knownPrefixNames.length > 0
+    ? [...knownPrefixNames].sort((a, b) => b.length - a.length)
+    : ['FIUNH', 'FISMS', 'FISP', 'FIUA', 'FI']
   for (const p of known) {
     if (id.startsWith(p)) return p
   }

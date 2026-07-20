@@ -1,14 +1,6 @@
 import { useState } from 'react'
 import { bulkImport, getPrefixes, updateCounter } from '../lib/supabase'
 
-function guessPrefix(id, knownPrefixes) {
-  const sorted = [...knownPrefixes].sort((a, b) => b.name.length - a.name.length)
-  for (const p of sorted) {
-    if (id.startsWith(p.name)) return p.name
-  }
-  return id.replace(/\d.*$/, '') || 'FI'
-}
-
 export default function Import({ prefixes, onRefresh }) {
   const [text, setText] = useState('')
   const [file, setFile] = useState(null)
@@ -34,7 +26,7 @@ export default function Import({ prefixes, onRefresh }) {
     setResult(null)
 
     try {
-      const added = await bulkImport(ids)
+      const added = await bulkImport(ids, prefixes.map(p => p.name))
 
       // Update any prefix counters that are now behind the imported numbers
       const fresh = await getPrefixes()
